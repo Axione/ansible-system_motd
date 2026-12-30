@@ -91,7 +91,7 @@ See [variables](/defaults/main.yml) for the full list with raw defaults.
 
 > `motd_requirements` still lists `bc` as a package dependency in `vars/main.yml`, even though the `infos.sh.j2` template has been reworked to use `awk`/`bash` instead of `bc` — worth revisiting to drop the dependency entirely.
 >
-> On RedHat family, deployed scripts must also be registered via `motd_script_add_profile` (defaults to `[{name: infos, priority: motd_script_default_priority}]`) so they actually run at login: the script `/etc/motd.d/<priority>-<name>` is called by PAM in `/etc/pam.d/sshd`.
+> On RedHat family, deployed scripts must also be registered via `motd_script_add_profile` (defaults to `[{name: infos, priority: motd_script_default_priority}]`) so they actually run at login: the script `/etc/motd.d/<priority>-<name>` is called by PAM in `/etc/pam.d/sshd`, only when the session opens (`type=open_session`): at the logout it would run for nothing, in the SELinux domain of sshd which refuses its commands.
 >
 > A success flag file is written to `/var/cache/ansible/<role_name>` when `success_run_flag` is set and true, on Debian/RedHat families only.
 >

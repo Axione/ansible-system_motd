@@ -13,13 +13,15 @@
     backup: true
   when: pam_sshd_stat.stat.exists
 
+# type=open_session: sans lui, pam_exec relance les scripts à la déconnexion, pour rien, et SELinux les refuse alors (ps, df,
+# ip et hostname dans le domaine de sshd : environ 50 refus dans l'audit à chaque session)
 - name: "REDHAT | Lancer les scripts à la connexion"
   ansible.builtin.blockinfile:
     path: /etc/pam.d/sshd
     marker: "# {mark} ANSIBLE MOTD"
     block: |
       {% for script in motd_script_add_profile %}
-      session  optional  pam_exec.so stdout /etc/motd.d/{{ script.priority }}-{{ script.name }}
+      session  optional  pam_exec.so type=open_session stdout /etc/motd.d/{{ script.priority }}-{{ script.name }}
       {% endfor %}
   when: pam_sshd_stat.stat.exists
 

@@ -14,3 +14,9 @@
     - name: Check the default message is removed
       ansible.builtin.command: 'test ! -e /etc/motd'
       changed_when: false
+
+    - name: Check the script only runs when the session opens
+      ansible.builtin.command:
+        argv: [grep, -qxE, 'session +optional +pam_exec.so type=open_session stdout /etc/motd.d/20-infos', /etc/pam.d/sshd]
+      changed_when: false
+      when: ansible_facts.os_family == 'RedHat'
